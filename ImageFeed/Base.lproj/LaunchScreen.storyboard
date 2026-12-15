@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24124" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="launch-controller">
+    <device id="retina6_12" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24122"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="launch-scene">
+            <objects>
+                <viewController id="launch-controller" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="launch-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="logo">
+                                <rect key="frame" x="160.5" y="389" width="72" height="74"/>
+                                <subviews>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="logo-top">
+                                        <rect key="frame" x="13" y="0" width="46" height="10"/>
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="46" id="top-width"/>
+                                            <constraint firstAttribute="height" constant="10" id="top-height"/>
+                                        </constraints>
+                                    </view>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="logo-left">
+                                        <rect key="frame" x="0" y="15" width="10" height="59"/>
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="10" id="left-width"/>
+                                        </constraints>
+                                    </view>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="logo-right">
+                                        <rect key="frame" x="62" y="15" width="10" height="59"/>
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="10" id="right-width"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="72" id="logo-width"/>
+                                    <constraint firstAttribute="height" constant="74" id="logo-height"/>
+                                    <constraint firstItem="logo-top" firstAttribute="centerX" secondItem="logo" secondAttribute="centerX" id="top-center"/>
+                                    <constraint firstItem="logo-top" firstAttribute="top" secondItem="logo" secondAttribute="top" id="top-edge"/>
+                                    <constraint firstItem="logo-left" firstAttribute="leading" secondItem="logo" secondAttribute="leading" id="left-edge"/>
+                                    <constraint firstItem="logo-left" firstAttribute="top" secondItem="logo-top" secondAttribute="bottom" constant="5" id="left-top"/>
+                                    <constraint firstItem="logo-left" firstAttribute="bottom" secondItem="logo" secondAttribute="bottom" id="left-bottom"/>
+                                    <constraint firstItem="logo-right" firstAttribute="trailing" secondItem="logo" secondAttribute="trailing" id="right-edge"/>
+                                    <constraint firstItem="logo-right" firstAttribute="top" secondItem="logo-left" secondAttribute="top" id="right-top"/>
+                                    <constraint firstItem="logo-right" firstAttribute="bottom" secondItem="logo" secondAttribute="bottom" id="right-bottom"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" name="FeedBackground"/>
+                        <constraints>
+                            <constraint firstItem="logo" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="logo-center-x"/>
+                            <constraint firstItem="logo" firstAttribute="centerY" secondItem="launch-view" secondAttribute="centerY" id="logo-center-y"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="launch-responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <namedColor name="FeedBackground">
+            <color red="0.102" green="0.106" blue="0.133" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>
