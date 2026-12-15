@@ -28,6 +28,7 @@ final class ImagesListCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
 
         backgroundColor = .clear
+        selectionStyle = .none
         card.backgroundColor = .secondarySystemBackground
         card.layer.cornerRadius = 16
         card.clipsToBounds = true
