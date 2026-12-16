@@ -64,7 +64,7 @@ extension ImagesListViewController: UITableViewDataSource {
             withIdentifier: ImagesListCell.reuseIdentifier,
             for: indexPath
         ) as? ImagesListCell else {
-            assertionFailure("Expected ImagesListCell")
+            print("[ImagesList] Expected ImagesListCell")
             return UITableViewCell()
         }
 
