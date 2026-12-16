@@ -2,7 +2,7 @@ import UIKit
 
 final class ImagesListViewController: UIViewController {
     private let tableView = UITableView()
-    private let tabBar = UIStackView()
+    private let showImageSegue = "ShowSingleImage"
     private let photos = (0..<20).map { UIImage(named: "photo-\($0)") }
     private lazy var likedRows = Set(photos.indices.filter { $0.isMultiple(of: 2) })
     private let dateFormatter: DateFormatter = {
@@ -15,50 +15,42 @@ final class ImagesListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        let backgroundColor = UIColor(named: "FeedBackground") ?? .black
+        let backgroundColor = UIColor(resource: .feedBackground)
         view.backgroundColor = backgroundColor
 
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.backgroundColor = backgroundColor
         tableView.separatorStyle = .none
-        tableView.allowsSelection = false
+        tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 260
         tableView.contentInset = UIEdgeInsets(top: 12, left: 0, bottom: 4, right: 0)
         tableView.dataSource = self
         tableView.register(ImagesListCell.self, forCellReuseIdentifier: ImagesListCell.reuseIdentifier)
 
-        tabBar.translatesAutoresizingMaskIntoConstraints = false
-        tabBar.distribution = .fillEqually
-        let feedIcon = makeTabIcon("rectangle.stack.fill", label: "Лента", isSelected: true)
-        let profileIcon = makeTabIcon("person.crop.circle.fill", label: "Профиль", isSelected: false)
-        tabBar.addArrangedSubview(feedIcon)
-        tabBar.addArrangedSubview(profileIcon)
-
         view.addSubview(tableView)
-        view.addSubview(tabBar)
         let safeArea = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             tableView.topAnchor.constraint(equalTo: safeArea.topAnchor),
             tableView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: tabBar.topAnchor),
-            tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tabBar.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
-            tabBar.heightAnchor.constraint(equalToConstant: 49)
+            tableView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor)
         ])
     }
 
-    private func makeTabIcon(_ symbol: String, label: String, isSelected: Bool) -> UIImageView {
-        let configuration = UIImage.SymbolConfiguration(pointSize: 24)
-        let icon = UIImageView(image: UIImage(systemName: symbol, withConfiguration: configuration))
-        icon.contentMode = .center
-        icon.tintColor = isSelected ? .white : .white.withAlphaComponent(0.5)
-        icon.isAccessibilityElement = true
-        icon.accessibilityLabel = label
-        icon.accessibilityTraits = isSelected ? [.image, .selected] : [.image, .notEnabled]
-        return icon
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        guard segue.identifier == showImageSegue,
+              let controller = segue.destination as? SingleImageViewController,
+              let photo = sender as? UIImage else { return }
+        controller.image = photo
+    }
+}
+
+extension ImagesListViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: false)
+        guard let photo = photos[indexPath.row] else { return }
+        performSegue(withIdentifier: showImageSegue, sender: photo)
     }
 }
 
