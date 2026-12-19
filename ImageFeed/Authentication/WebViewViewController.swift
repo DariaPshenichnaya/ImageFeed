@@ -21,6 +21,8 @@ final class WebViewViewController: UIViewController {
     private let state = UUID().uuidString
     private var hasFinished = false
 
+    // MARK: - Lifecycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .light
@@ -43,6 +45,8 @@ final class WebViewViewController: UIViewController {
         }
         webView.load(request)
     }
+
+    // MARK: - Layout and progress
 
     private func setupLayout() {
         for subview in [backButton, webView, progressView] {
@@ -70,17 +74,22 @@ final class WebViewViewController: UIViewController {
     private func observeProgress() {
         progressObservation = webView.observe(\.estimatedProgress, options: [.initial, .new]) { [weak self] _, _ in
             DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                let progress = Float(self.webView.estimatedProgress)
-                self.progressView.setProgress(progress, animated: true)
-                self.progressView.isHidden = progress == 0 || progress >= 1
+                self?.updateProgress()
             }
         }
     }
 
+    private func updateProgress() {
+        let progress = Float(webView.estimatedProgress)
+        progressView.setProgress(progress, animated: true)
+        progressView.isHidden = progress == 0 || progress >= 1
+    }
+
+    // MARK: - Authorization
+
     private func makeAuthorizationRequest() -> URLRequest? {
         guard var components = URLComponents(string: Constants.authorizationURLString) else {
-            print("[WebView] Invalid authorization URLComponents")
+            print("[WebView]: Invalid authorization URLComponents")
             return nil
         }
         components.queryItems = [
@@ -91,7 +100,7 @@ final class WebViewViewController: UIViewController {
             URLQueryItem(name: "state", value: state)
         ]
         guard let url = components.url else {
-            print("[WebView] Invalid authorization URL")
+            print("[WebView]: Invalid authorization URL")
             return nil
         }
         return URLRequest(url: url)
@@ -107,7 +116,7 @@ final class WebViewViewController: UIViewController {
     private func fail(_ message: String) {
         guard !hasFinished else { return }
         hasFinished = true
-        print("[WebView] \(message)")
+        print("[WebView]: \(message)")
         delegate?.webViewViewControllerDidFail(self)
     }
 
@@ -130,6 +139,8 @@ final class WebViewViewController: UIViewController {
         delegate?.webViewViewController(self, didAuthenticateWithCode: code)
     }
 }
+
+// MARK: - WKNavigationDelegate
 
 extension WebViewViewController: WKNavigationDelegate {
     func webView(

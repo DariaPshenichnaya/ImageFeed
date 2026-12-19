@@ -2,7 +2,6 @@ import UIKit
 
 final class ImagesListViewController: UIViewController {
     private let tableView = UITableView()
-    private let showImageSegue = "ShowSingleImage"
     private let photos = (0..<20).map { UIImage(named: "photo-\($0)") }
     private lazy var likedRows = Set(photos.indices.filter { $0.isMultiple(of: 2) })
     private let dateFormatter: DateFormatter = {
@@ -24,7 +23,8 @@ final class ImagesListViewController: UIViewController {
         tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 260
-        tableView.contentInset = UIEdgeInsets(top: 12, left: 0, bottom: 4, right: 0)
+        tableView.tableHeaderView = UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 12))
+        tableView.contentInset.bottom = 4
         tableView.dataSource = self
         tableView.register(ImagesListCell.self, forCellReuseIdentifier: ImagesListCell.reuseIdentifier)
 
@@ -37,20 +37,15 @@ final class ImagesListViewController: UIViewController {
             tableView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor)
         ])
     }
-
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        guard segue.identifier == showImageSegue,
-              let controller = segue.destination as? SingleImageViewController,
-              let photo = sender as? UIImage else { return }
-        controller.image = photo
-    }
 }
 
 extension ImagesListViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
         guard let photo = photos[indexPath.row] else { return }
-        performSegue(withIdentifier: showImageSegue, sender: photo)
+        let controller = SingleImageViewController(image: photo)
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
     }
 }
 
@@ -64,7 +59,7 @@ extension ImagesListViewController: UITableViewDataSource {
             withIdentifier: ImagesListCell.reuseIdentifier,
             for: indexPath
         ) as? ImagesListCell else {
-            print("[ImagesList] Expected ImagesListCell")
+            print("[ImagesList]: Expected ImagesListCell")
             return UITableViewCell()
         }
 

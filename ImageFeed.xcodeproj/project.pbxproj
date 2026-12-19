@@ -5,6 +5,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		110000000000000000000011 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000012 /* Kingfisher */; };
+		110000000000000000000021 /* ProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000022 /* ProgressHUD */; };
+		110000000000000000000031 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000032 /* SwiftKeychainWrapper */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		180000000000000000000001 /* ImageFeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ImageFeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -53,6 +59,11 @@
 			dependencies = ();
 			fileSystemSynchronizedGroups = (180000000000000000000003 /* ImageFeed */,);
 			name = ImageFeed;
+			packageProductDependencies = (
+				110000000000000000000012 /* Kingfisher */,
+				110000000000000000000022 /* ProgressHUD */,
+				110000000000000000000032 /* SwiftKeychainWrapper */,
+			);
 			productName = ImageFeed;
 			productReference = 180000000000000000000001 /* ImageFeed.app */;
 			productType = "com.apple.product-type.application";
@@ -64,7 +75,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		180000000000000000000008 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		180000000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110000000000000000000011 /* Kingfisher in Frameworks */,
+				110000000000000000000021 /* ProgressHUD in Frameworks */,
+				110000000000000000000031 /* SwiftKeychainWrapper in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -84,6 +104,11 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (ru, Base,);
 			mainGroup = 180000000000000000000004;
+			packageReferences = (
+				110000000000000000000013 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				110000000000000000000023 /* XCRemoteSwiftPackageReference "ProgressHUD" */,
+				110000000000000000000033 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 180000000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -177,6 +202,42 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		110000000000000000000013 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {kind = exactVersion; version = 8.17.1; };
+		};
+		110000000000000000000023 /* XCRemoteSwiftPackageReference "ProgressHUD" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/relatedcode/ProgressHUD.git";
+			requirement = {kind = exactVersion; version = 14.1.5; };
+		};
+		110000000000000000000033 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jrendel/SwiftKeychainWrapper.git";
+			requirement = {kind = exactVersion; version = 4.0.1; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		110000000000000000000012 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 110000000000000000000013 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		110000000000000000000022 /* ProgressHUD */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 110000000000000000000023 /* XCRemoteSwiftPackageReference "ProgressHUD" */;
+			productName = ProgressHUD;
+		};
+		110000000000000000000032 /* SwiftKeychainWrapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 110000000000000000000033 /* XCRemoteSwiftPackageReference "SwiftKeychainWrapper" */;
+			productName = SwiftKeychainWrapper;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 18000000000000000000000A /* Project object */;
 }
