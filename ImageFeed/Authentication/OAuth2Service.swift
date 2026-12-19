@@ -1,74 +1,71 @@
 import Foundation
 
+@MainActor
 final class OAuth2Service {
     static let shared = OAuth2Service()
+    typealias Completion = (Result<String, Error>) -> Void
 
-    private enum OAuthError: Error {
-        case invalidRequest
-        case invalidResponse
-        case httpStatus(Int)
-        case invalidToken
+    private struct Exchange {
+        let id: UUID
+        let code: String
+        let task: URLSessionDataTask
+        var completions: [Completion]
     }
+
+    private var active: Exchange?
 
     private init() {}
 
-    func fetchAuthToken(code: String, completion: @escaping (Result<String, Error>) -> Void) {
-        func finish(_ result: Result<String, Error>) {
+    func fetchOAuthToken(code: String, completion: @escaping Completion) {
+        if active?.code == code {
+            active?.completions.append(completion)
+            return
+        }
+
+        if let previous = active {
+            active = nil
+            previous.task.cancel()
+            print("[OAuth2Service]: cancelled - POST /oauth/token")
             DispatchQueue.main.async {
-                completion(result)
+                previous.completions.forEach { $0(.failure(NetworkError.cancelled)) }
             }
         }
 
         guard let request = makeTokenRequest(code: code) else {
-            print("[OAuth2Service] Cannot create token URLRequest")
-            finish(.failure(OAuthError.invalidRequest))
+            print("[OAuth2Service]: invalidRequest - POST /oauth/token")
+            completion(.failure(NetworkError.invalidRequest))
             return
         }
 
-        URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error {
-                print("[OAuth2Service] Network error: \((error as NSError).code)")
-                finish(.failure(error))
-                return
-            }
-            guard let response = response as? HTTPURLResponse else {
-                print("[OAuth2Service] Missing HTTP response")
-                finish(.failure(OAuthError.invalidResponse))
-                return
-            }
-            guard (200...299).contains(response.statusCode) else {
-                print("[OAuth2Service] Unsplash HTTP status: \(response.statusCode)")
-                finish(.failure(OAuthError.httpStatus(response.statusCode)))
-                return
-            }
-            guard let data, !data.isEmpty else {
-                print("[OAuth2Service] Empty response body")
-                finish(.failure(OAuthError.invalidResponse))
-                return
-            }
-            do {
-                let body = try JSONDecoder().decode(OAuthTokenResponseBody.self, from: data)
+        // Для последовательности A → B → A сравнения только по коду недостаточно.
+        let id = UUID()
+        let task = URLSession.shared.objectTask(for: request) { [weak self] (result: Result<OAuthTokenResponseBody, NetworkError>) in
+            guard let self, let current = self.active, current.id == id else { return }
+            self.active = nil
+            let tokenResult = result.flatMap { body -> Result<String, NetworkError> in
                 let token = body.accessToken.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard body.tokenType.lowercased() == "bearer", !token.isEmpty else {
-                    print("[OAuth2Service] Invalid bearer token")
-                    finish(.failure(OAuthError.invalidToken))
-                    return
+                    return .failure(.invalidToken)
                 }
-                finish(.success(token))
-            } catch {
-                print("[OAuth2Service] Cannot decode OAuthTokenResponseBody: \(type(of: error))")
-                finish(.failure(error))
+                return .success(token)
             }
-        }.resume()
+            if case .failure(let error) = tokenResult {
+                print("[OAuth2Service]: \(error) - POST /oauth/token")
+            }
+            let response = tokenResult.mapError { $0 as Error }
+            current.completions.forEach { $0(response) }
+        }
+        active = Exchange(id: id, code: code, task: task, completions: [completion])
+        task.resume()
     }
 
     private func makeTokenRequest(code: String) -> URLRequest? {
-        guard !code.isEmpty, !Constants.accessKey.isEmpty, !Constants.secretKey.isEmpty else {
-            print("[OAuth2Service] Missing credentials or authorization code")
+        guard !code.isEmpty, Constants.hasCredentials else {
+            print("[OAuth2Service]: Missing credentials or authorization code")
             return nil
         }
         guard let url = URL(string: Constants.tokenURLString) else {
-            print("[OAuth2Service] Invalid token URL")
+            print("[OAuth2Service]: Invalid token URL")
             return nil
         }
         var form = URLComponents()
@@ -80,7 +77,7 @@ final class OAuth2Service {
             URLQueryItem(name: "grant_type", value: "authorization_code")
         ]
         guard let body = form.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B") else {
-            print("[OAuth2Service] Cannot encode token request body")
+            print("[OAuth2Service]: Cannot encode token request body")
             return nil
         }
         var request = URLRequest(url: url)

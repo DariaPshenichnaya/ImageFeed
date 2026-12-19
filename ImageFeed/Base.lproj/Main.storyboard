@@ -3,7 +3,6 @@
     <device id="retina6_12" orientation="portrait" appearance="dark"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24122"/>
-        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
     </dependencies>
     <scenes>
         <scene sceneID="tabs-scene">
@@ -13,110 +12,10 @@
                         <rect key="frame" x="0" y="769" width="393" height="83"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                     </tabBar>
-                    <connections>
-                        <segue destination="feed" kind="relationship" relationship="viewControllers" id="feed-tab"/>
-                        <segue destination="profile" kind="relationship" relationship="viewControllers" id="profile-tab"/>
-                    </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="tabs-responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="0" y="0"/>
         </scene>
-        <scene sceneID="feed-scene">
-            <objects>
-                <viewController id="feed" customClass="ImagesListViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="feed-view">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                    </view>
-                    <tabBarItem key="tabBarItem" image="FeedTab" id="feed-item">
-                        <accessibility key="accessibilityConfiguration" label="Лента"/>
-                    </tabBarItem>
-                    <connections>
-                        <segue destination="single" kind="presentation" identifier="ShowSingleImage" modalPresentationStyle="fullScreen" id="show-image"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="feed-responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="850" y="-350"/>
-        </scene>
-        <scene sceneID="profile-scene">
-            <objects>
-                <viewController id="profile" customClass="ProfileViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="profile-view">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                    </view>
-                    <tabBarItem key="tabBarItem" image="ProfileTab" id="profile-item">
-                        <accessibility key="accessibilityConfiguration" label="Профиль"/>
-                    </tabBarItem>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="profile-responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="850" y="350"/>
-        </scene>
-        <scene sceneID="single-scene">
-            <objects>
-                <viewController modalPresentationStyle="fullScreen" id="single" customClass="SingleImageViewController" customModule="ImageFeed" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="single-view">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="photo-scroll">
-                                <rect key="frame" x="0" y="0" width="393" height="852"/>
-                            </scrollView>
-                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="back-button">
-                                <rect key="frame" x="0" y="59" width="44" height="44"/>
-                                <accessibility key="accessibilityConfiguration" label="Назад"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="44" id="back-width"/>
-                                    <constraint firstAttribute="height" constant="44" id="back-height"/>
-                                </constraints>
-                                <state key="normal" image="Back"/>
-                                <connections>
-                                    <action selector="didTapBackButton" destination="single" eventType="touchUpInside" id="close-photo"/>
-                                </connections>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="share-button">
-                                <rect key="frame" x="171.5" y="752" width="50" height="50"/>
-                                <accessibility key="accessibilityConfiguration" label="Поделиться"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" constant="50" id="share-width"/>
-                                    <constraint firstAttribute="height" constant="50" id="share-height"/>
-                                </constraints>
-                                <state key="normal" image="Share"/>
-                                <connections>
-                                    <action selector="didTapShareButton:" destination="single" eventType="touchUpInside" id="share-photo"/>
-                                </connections>
-                            </button>
-                        </subviews>
-                        <viewLayoutGuide key="safeArea" id="single-safe"/>
-                        <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                        <constraints>
-                            <constraint firstItem="photo-scroll" firstAttribute="top" secondItem="single-view" secondAttribute="top" id="scroll-top"/>
-                            <constraint firstItem="photo-scroll" firstAttribute="leading" secondItem="single-view" secondAttribute="leading" id="scroll-left"/>
-                            <constraint firstAttribute="trailing" secondItem="photo-scroll" secondAttribute="trailing" id="scroll-right"/>
-                            <constraint firstAttribute="bottom" secondItem="photo-scroll" secondAttribute="bottom" id="scroll-bottom"/>
-                            <constraint firstItem="back-button" firstAttribute="top" secondItem="single-safe" secondAttribute="top" id="back-top"/>
-                            <constraint firstItem="back-button" firstAttribute="leading" secondItem="single-safe" secondAttribute="leading" id="back-left"/>
-                            <constraint firstItem="share-button" firstAttribute="centerX" secondItem="single-view" secondAttribute="centerX" id="share-center"/>
-                            <constraint firstItem="single-safe" firstAttribute="bottom" secondItem="share-button" secondAttribute="bottom" constant="16" id="share-bottom"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <outlet property="backButton" destination="back-button" id="back-outlet"/>
-                        <outlet property="scrollView" destination="photo-scroll" id="scroll-outlet"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="single-responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1700" y="-350"/>
-        </scene>
     </scenes>
-    <resources>
-        <image name="Back" width="24" height="24"/>
-        <image name="FeedTab" width="30" height="30"/>
-        <image name="ProfileTab" width="30" height="30"/>
-        <image name="Share" width="50" height="50"/>
-    </resources>
 </document>

@@ -6,7 +6,9 @@ private final class PhotoGradientView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         guard let gradient = layer as? CAGradientLayer else { return }
-        gradient.colors = [UIColor.clear.cgColor, UIColor.black.withAlphaComponent(0.42).cgColor]
+        let color = UIColor(resource: .feedBackground)
+        gradient.colors = [color.withAlphaComponent(0).cgColor, color.withAlphaComponent(0.2).cgColor]
+        gradient.endPoint = CGPoint(x: 0.5, y: 0.54)
         isUserInteractionEnabled = false
     }
 
@@ -35,14 +37,8 @@ final class ImagesListCell: UITableViewCell {
         photoView.contentMode = .scaleAspectFit
         dateLabel.font = .systemFont(ofSize: 13)
         dateLabel.textColor = .white
-        dateLabel.shadowColor = .black.withAlphaComponent(0.6)
-        dateLabel.shadowOffset = CGSize(width: 0, height: 1)
-        let heart = UIImage(systemName: "heart.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 21))
-        likeButton.setImage(heart, for: .normal)
-        likeButton.layer.shadowColor = UIColor.black.cgColor
-        likeButton.layer.shadowOpacity = 0.3
-        likeButton.layer.shadowRadius = 2
-        likeButton.layer.shadowOffset = CGSize(width: 0, height: 1)
+        likeButton.setImage(UIImage(resource: .noLike), for: .normal)
+        likeButton.setImage(UIImage(resource: .like), for: .selected)
         likeButton.addTarget(self, action: #selector(didTapLike), for: .touchUpInside)
 
         let gradient = PhotoGradientView()
@@ -67,8 +63,9 @@ final class ImagesListCell: UITableViewCell {
             gradient.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             gradient.trailingAnchor.constraint(equalTo: card.trailingAnchor),
             gradient.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            gradient.heightAnchor.constraint(equalToConstant: 40),
+            gradient.heightAnchor.constraint(equalToConstant: 30),
 
+            dateLabel.heightAnchor.constraint(equalToConstant: 18),
             dateLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
             dateLabel.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -8),
             dateLabel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -8),
@@ -99,9 +96,7 @@ final class ImagesListCell: UITableViewCell {
     }
 
     func setLiked(_ isLiked: Bool) {
-        likeButton.tintColor = isLiked
-            ? UIColor(red: 0.96, green: 0.42, blue: 0.42, alpha: 1)
-            : .white.withAlphaComponent(0.5)
+        likeButton.isSelected = isLiked
         likeButton.accessibilityLabel = isLiked ? "Убрать лайк" : "Поставить лайк"
     }
 
