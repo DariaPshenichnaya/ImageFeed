@@ -1,8 +1,8 @@
 import UIKit
 
 final class SingleImageViewController: UIViewController {
-    @IBOutlet private weak var scrollView: UIScrollView!
-    @IBOutlet private weak var backButton: UIButton!
+    @IBOutlet private weak var scrollView: UIScrollView?
+    @IBOutlet private weak var backButton: UIButton?
     private let imageView = UIImageView()
     private var viewportSize: CGSize = .zero
 
@@ -15,15 +15,24 @@ final class SingleImageViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        setupBackButton()
+        setupScrollView()
+        displayImage()
+    }
+
+    private func setupBackButton() {
+        guard let backButton else { return }
         backButton.layer.shadowColor = UIColor.black.cgColor
         backButton.layer.shadowOpacity = 0.75
         backButton.layer.shadowRadius = 2
         backButton.layer.shadowOffset = .zero
+    }
 
+    private func setupScrollView() {
+        guard let scrollView else { return }
         scrollView.delegate = self
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.addSubview(imageView)
-        displayImage()
     }
 
     private func displayImage() {
@@ -36,6 +45,7 @@ final class SingleImageViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
+        guard let scrollView else { return }
         let size = scrollView.bounds.size
         guard size != viewportSize, size.width > 0, size.height > 0,
               let photoSize = image?.size, photoSize.width > 0, photoSize.height > 0 else { return }
@@ -56,6 +66,7 @@ final class SingleImageViewController: UIViewController {
     }
 
     private func centerImage() {
+        guard let scrollView else { return }
         let size = scrollView.bounds.size
         imageView.center = CGPoint(
             x: max(size.width, scrollView.contentSize.width) / 2,
