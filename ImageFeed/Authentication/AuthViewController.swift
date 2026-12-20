@@ -1,14 +1,23 @@
 import UIKit
 
 final class AuthViewController: UIViewController {
-    var onSuccess: (() -> Void)?
-
     private let logo = UIImageView(image: UIImage(resource: .authLogo))
-    private let spinner = UIActivityIndicatorView(style: .large)
+    private var isLoading = false {
+        didSet {
+            loginButton.isEnabled = !isLoading
+            if isLoading {
+                UIBlockingProgressHUD.show(in: view)
+            } else {
+                UIBlockingProgressHUD.dismiss(in: view)
+            }
+        }
+    }
+
     private let loginButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Войти", for: .normal)
         button.setTitleColor(UIColor(resource: .feedBackground), for: .normal)
+        button.setTitleColor(UIColor(resource: .feedBackground), for: .disabled)
         button.titleLabel?.font = .boldSystemFont(ofSize: 17)
         button.backgroundColor = .white
         button.layer.cornerRadius = 16
@@ -19,12 +28,11 @@ final class AuthViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(resource: .feedBackground)
         loginButton.addTarget(self, action: #selector(didTapLogin), for: .touchUpInside)
-        spinner.accessibilityLabel = "Выполняется вход"
         setupLayout()
     }
 
     private func setupLayout() {
-        for subview in [logo, loginButton, spinner] {
+        for subview in [logo, loginButton] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
         }
@@ -38,16 +46,14 @@ final class AuthViewController: UIViewController {
             loginButton.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 16),
             loginButton.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -16),
             loginButton.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -90),
-            loginButton.heightAnchor.constraint(equalToConstant: 48),
-
-            spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            loginButton.heightAnchor.constraint(equalToConstant: 48)
         ])
     }
 
     @objc private func didTapLogin() {
-        guard !Constants.accessKey.isEmpty, !Constants.secretKey.isEmpty else {
-            print("[Auth] Missing Unsplash credentials")
+        guard !isLoading, presentedViewController == nil else { return }
+        guard Constants.hasCredentials else {
+            print("[AuthViewController]: Missing Unsplash credentials")
             showError(message: "Для входа укажите ключи приложения в UnsplashKeys.plist.")
             return
         }
@@ -57,39 +63,31 @@ final class AuthViewController: UIViewController {
         present(browser, animated: true)
     }
 
-    private func setLoading(_ isLoading: Bool) {
-        loginButton.isHidden = isLoading
-        logo.isHidden = isLoading
-        if isLoading {
-            spinner.startAnimating()
-        } else {
-            spinner.stopAnimating()
+    private func fetchToken(code: String) {
+        isLoading = true
+        OAuth2Service.shared.fetchOAuthToken(code: code) { [weak self] result in
+            guard let self else { return }
+            self.isLoading = false
+            guard case .success(let token) = result, OAuth2TokenStorage().save(token) else {
+                self.showError()
+                return
+            }
+            self.dismiss(animated: false)
         }
     }
 
-    private func showError(message: String = "Попробуйте войти ещё раз.") {
-        let alert = UIAlertController(title: "Не удалось войти", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "ОК", style: .default))
+    private func showError(message: String = "Не удалось войти в систему") {
+        let alert = UIAlertController(title: "Что-то пошло не так(", message: message, preferredStyle: .alert)
+        alert.overrideUserInterfaceStyle = .light
+        alert.addAction(UIAlertAction(title: "Ок", style: .default))
         present(alert, animated: true)
     }
 }
 
 extension AuthViewController: WebViewViewControllerDelegate {
     func webViewViewController(_ vc: WebViewViewController, didAuthenticateWithCode code: String) {
-        setLoading(true)
         vc.dismiss(animated: true) { [weak self] in
-            guard let self else { return }
-            OAuth2Service.shared.fetchAuthToken(code: code) { [weak self] result in
-                guard let self else { return }
-                switch result {
-                case .success(let token):
-                    OAuth2TokenStorage().token = token
-                    self.onSuccess?()
-                case .failure:
-                    self.setLoading(false)
-                    self.showError()
-                }
-            }
+            self?.fetchToken(code: code)
         }
     }
 

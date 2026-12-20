@@ -1,44 +1,77 @@
 import UIKit
 
 final class SplashViewController: UIViewController {
+    private let tokenStorage = OAuth2TokenStorage()
+    private var isLoadingProfile = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
-
         view.backgroundColor = UIColor(resource: .feedBackground)
-        let launchScreen = UIStoryboard(name: "LaunchScreen", bundle: nil)
-        guard let launch = launchScreen.instantiateInitialViewController() else {
-            print("[Splash] Missing launch screen")
-            return
-        }
-        addChild(launch)
-        launch.view.frame = view.bounds
-        launch.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(launch.view)
-        launch.didMove(toParent: self)
+        let logo = UIImageView(image: UIImage(resource: .splashLogo))
+        logo.contentMode = .scaleAspectFit
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(logo)
+        NSLayoutConstraint.activate([
+            logo.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            logo.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            logo.widthAnchor.constraint(equalToConstant: 75),
+            logo.heightAnchor.constraint(equalToConstant: 78)
+        ])
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        // После закрытия полноэкранной авторизации сюда возвращаемся уже с токеном.
+        guard presentedViewController == nil, !isLoadingProfile else { return }
+        guard let token = tokenStorage.token else {
+            showAuthorization()
+            return
+        }
+        fetchProfile(token)
+    }
 
-        guard let window = view.window else { return }
-        if OAuth2TokenStorage().token != nil {
-            Self.showGallery(in: window)
-        } else {
-            let auth = AuthViewController()
-            auth.onSuccess = { [weak window] in
-                guard let window else { return }
-                SplashViewController.showGallery(in: window)
+    private func showAuthorization() {
+        let auth = AuthViewController()
+        auth.modalPresentationStyle = .fullScreen
+        present(auth, animated: false)
+    }
+
+    private func fetchProfile(_ token: String) {
+        isLoadingProfile = true
+        ProfileService.shared.fetchProfile(token) { [weak self] result in
+            guard let self else { return }
+            self.isLoadingProfile = false
+            switch result {
+            case .success(let profile):
+                ProfileImageService.shared.fetchProfileImageURL(username: profile.username, token: token)
+                self.showGallery()
+            case .failure(.httpStatus(401)):
+                self.tokenStorage.clear()
+                self.showAuthorization()
+            case .failure:
+                self.showRetryAlert(token)
             }
-            window.rootViewController = auth
         }
     }
 
-    private static func showGallery(in window: UIWindow) {
+    private func showRetryAlert(_ token: String) {
+        let alert = UIAlertController(
+            title: "Не удалось загрузить профиль",
+            message: "Проверьте подключение к интернету и попробуйте ещё раз.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Повторить", style: .default) { [weak self] _ in
+            self?.fetchProfile(token)
+        })
+        present(alert, animated: true)
+    }
+
+    private func showGallery() {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
-        guard let gallery = storyboard.instantiateInitialViewController() else {
-            print("[Splash] Missing gallery controller")
+        guard let gallery = storyboard.instantiateInitialViewController() as? TabBarController else {
+            print("[SplashViewController]: Missing gallery controller")
             return
         }
-        window.rootViewController = gallery
+        view.window?.rootViewController = gallery
     }
 }

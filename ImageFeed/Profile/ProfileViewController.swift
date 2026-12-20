@@ -1,39 +1,76 @@
+import Kingfisher
 import UIKit
 
 final class ProfileViewController: UIViewController {
+    private let avatar = UIImageView()
+    private let nameLabel = UILabel()
+    private let loginLabel = UILabel()
+    private let bioLabel = UILabel()
+    private let logoutButton = UIButton(type: .custom)
+    private let placeholder = UIImage(resource: .avatarPlaceholder)
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupViews()
+        setupLayout()
+        updateProfile()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(avatarDidChange(_:)),
+            name: ProfileImageService.didChangeNotification,
+            object: nil
+        )
+        updateAvatar()
+    }
 
+    private func updateProfile() {
+        guard let profile = ProfileService.shared.profile else { return }
+        nameLabel.text = profile.name
+        loginLabel.text = "@\(profile.username)"
+        bioLabel.text = profile.bio
+        bioLabel.isHidden = profile.bio?.isEmpty != false
+    }
+
+    @objc private func avatarDidChange(_ notification: Notification) {
+        updateAvatar()
+    }
+
+    private func updateAvatar() {
+        guard let url = ProfileImageService.shared.avatarURL else { return }
+        avatar.kf.setImage(with: url, placeholder: placeholder) { result in
+            if case .failure(let error) = result {
+                print("[ProfileViewController]: Kingfisher error \(error.errorCode)")
+            }
+        }
+    }
+
+    private func setupViews() {
         view.backgroundColor = UIColor(resource: .feedBackground)
-
-        let avatar = UIImageView(image: UIImage(resource: .avatar))
+        avatar.image = placeholder
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 35
         avatar.clipsToBounds = true
 
-        let nameLabel = UILabel()
-        nameLabel.text = "Екатерина Новикова"
         nameLabel.font = .boldSystemFont(ofSize: 23)
         nameLabel.textColor = .white
+        nameLabel.numberOfLines = 0
 
-        let loginLabel = UILabel()
-        loginLabel.text = "@ekaterina_nov"
         loginLabel.font = .systemFont(ofSize: 13)
-        loginLabel.textColor = UIColor(red: 0.68, green: 0.69, blue: 0.71, alpha: 1)
+        loginLabel.textColor = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
 
-        let bioLabel = UILabel()
-        bioLabel.text = "Hello, world!"
         bioLabel.font = .systemFont(ofSize: 13)
         bioLabel.textColor = .white
         bioLabel.numberOfLines = 0
 
+        logoutButton.setImage(UIImage(resource: .logout), for: .normal)
+        logoutButton.accessibilityLabel = "Выйти из аккаунта"
+    }
+
+    private func setupLayout() {
         let details = UIStackView(arrangedSubviews: [nameLabel, loginLabel, bioLabel])
         details.axis = .vertical
         details.spacing = 8
-
-        let logoutButton = UIButton(type: .custom)
-        logoutButton.setImage(UIImage(resource: .logout), for: .normal)
-        logoutButton.accessibilityLabel = "Выйти из аккаунта"
+        details.setCustomSpacing(0, after: nameLabel)
 
         for subview in [avatar, details, logoutButton] {
             subview.translatesAutoresizingMaskIntoConstraints = false
@@ -48,11 +85,12 @@ final class ProfileViewController: UIViewController {
             avatar.heightAnchor.constraint(equalToConstant: 70),
 
             logoutButton.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
-            logoutButton.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -12),
+            logoutButton.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -16),
             logoutButton.widthAnchor.constraint(equalToConstant: 44),
             logoutButton.heightAnchor.constraint(equalToConstant: 44),
 
-            details.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 8),
+            loginLabel.heightAnchor.constraint(equalToConstant: 18),
+            details.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 6),
             details.leadingAnchor.constraint(equalTo: avatar.leadingAnchor),
             details.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -16)
         ])

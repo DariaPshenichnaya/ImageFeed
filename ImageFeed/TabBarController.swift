@@ -1,6 +1,23 @@
 import UIKit
 
 final class TabBarController: UITabBarController {
+    override func awakeFromNib() {
+        super.awakeFromNib()
+
+        let feed = ImagesListViewController()
+        feed.tabBarItem = UITabBarItem(title: nil, image: UIImage(resource: .feedTab), tag: 0)
+        feed.tabBarItem.accessibilityLabel = "Лента"
+
+        let profile = ProfileViewController()
+        profile.tabBarItem = UITabBarItem(title: nil, image: UIImage(resource: .profileTab), tag: 1)
+        profile.tabBarItem.accessibilityLabel = "Профиль"
+
+        viewControllers = [feed, profile]
+        for item in tabBar.items ?? [] {
+            item.imageInsets = UIEdgeInsets(top: 6, left: 0, bottom: -6, right: 0)
+        }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -11,8 +28,5 @@ final class TabBarController: UITabBarController {
         tabBar.scrollEdgeAppearance = appearance
         tabBar.tintColor = .white
         tabBar.unselectedItemTintColor = .white.withAlphaComponent(0.5)
-        for item in tabBar.items ?? [] {
-            item.imageInsets = UIEdgeInsets(top: 6, left: 0, bottom: -6, right: 0)
-        }
     }
 }
