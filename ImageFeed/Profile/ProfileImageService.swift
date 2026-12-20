@@ -5,6 +5,7 @@ final class ProfileImageService {
     static let shared = ProfileImageService()
     static let didChangeNotification = Notification.Name("ProfileImageService.didChangeNotification")
     private(set) var avatarURL: URL?
+    private var task: URLSessionDataTask?
 
     private struct UserResult: Decodable {
         let profileImage: ProfileImage
@@ -31,13 +32,21 @@ final class ProfileImageService {
 
     private init() {}
 
+    func clear() {
+        task?.cancel()
+        task = nil
+        avatarURL = nil
+    }
+
     func fetchProfileImageURL(username: String, token: String) {
-        guard let request = URLRequest.unsplashGET(path: "users/\(username)", token: token) else {
+        guard let request = URLRequest.unsplash(path: "users/\(username)", token: token) else {
             print("[ProfileImageService]: invalidRequest - GET /users/:username")
             return
         }
 
-        URLSession.shared.objectTask(for: request) { (result: Result<UserResult, NetworkError>) in
+        task = URLSession.shared.objectTask(for: request) { (result: Result<UserResult, NetworkError>) in
+            guard ProfileService.shared.profile?.username == username else { return }
+            self.task = nil
             switch result {
             case .success(let user):
                 guard let url = user.profileImage.url else {
@@ -49,6 +58,7 @@ final class ProfileImageService {
             case .failure(let error):
                 print("[ProfileImageService]: \(error) - GET /users/:username")
             }
-        }.resume()
+        }
+        task?.resume()
     }
 }

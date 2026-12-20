@@ -1,17 +1,22 @@
+import Kingfisher
 import UIKit
 
 final class SingleImageViewController: UIViewController {
-    private let image: UIImage
+    var onDownload: (() -> Void)?
+
+    private let photo: Photo
     private let imageView = UIImageView()
+    private let zoomView = UIView()
     private let scrollView = UIScrollView()
     private let backButton = UIButton(type: .custom)
     private let shareButton = UIButton(type: .custom)
     private var viewportSize: CGSize = .zero
+    private var isLoading = false
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
-    init(image: UIImage) {
-        self.image = image
+    init(photo: Photo) {
+        self.photo = photo
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -27,14 +32,60 @@ final class SingleImageViewController: UIViewController {
         setupLayout()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if imageView.image == nil && !isLoading {
+            loadImage()
+        }
+    }
+
+    private func loadImage() {
+        isLoading = true
+        imageView.image = nil
+        UIBlockingProgressHUD.show(in: scrollView, blockWindow: false)
+        imageView.kf.setImage(with: photo.largeImageURL) { [weak self] result in
+            guard let self, self.isLoading else { return }
+            self.isLoading = false
+            UIBlockingProgressHUD.dismiss(in: self.scrollView)
+            switch result {
+            case .success(let value):
+                self.shareButton.isEnabled = true
+                self.imageView.frame = CGRect(origin: .zero, size: value.image.size)
+                self.zoomView.frame = self.imageView.frame
+                self.updateZoom()
+            case .failure(let error):
+                print("[SingleImageViewController.loadImage]: Kingfisher \(error.errorCode)")
+                self.showImageError()
+            }
+        }
+    }
+
+    private func showImageError() {
+        imageView.image = UIImage(resource: .photoPlaceholder)
+        imageView.sizeToFit()
+        zoomView.frame = imageView.frame
+        centerImage()
+        let alert = UIAlertController(
+            title: "Не удалось загрузить фото",
+            message: "Попробовать ещё раз?",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Повторить", style: .default) { [weak self] _ in
+            self?.loadImage()
+        })
+        present(alert, animated: true)
+    }
+
     private func setupScrollView() {
         scrollView.delegate = self
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.showsVerticalScrollIndicator = false
-        imageView.image = image
-        imageView.frame = CGRect(origin: .zero, size: image.size)
-        scrollView.addSubview(imageView)
+        scrollView.addSubview(zoomView)
+        zoomView.addSubview(imageView)
+        let rotation = UIRotationGestureRecognizer(target: self, action: #selector(rotateImage(_:)))
+        scrollView.addGestureRecognizer(rotation)
     }
 
     private func setupButtons() {
@@ -43,6 +94,7 @@ final class SingleImageViewController: UIViewController {
         backButton.addTarget(self, action: #selector(didTapBackButton), for: .touchUpInside)
 
         shareButton.setImage(UIImage(resource: .share), for: .normal)
+        shareButton.isEnabled = false
         shareButton.accessibilityLabel = "Поделиться"
         shareButton.addTarget(self, action: #selector(didTapShareButton(_:)), for: .touchUpInside)
     }
@@ -73,10 +125,13 @@ final class SingleImageViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateZoom()
+    }
 
+    private func updateZoom() {
         let size = scrollView.bounds.size
-        let photoSize = image.size
-        guard size != viewportSize, size.width > 0, size.height > 0,
+        let photoSize = zoomView.bounds.size
+        guard shareButton.isEnabled, size != viewportSize, size.width > 0, size.height > 0,
               photoSize.width > 0, photoSize.height > 0 else { return }
         viewportSize = size
 
@@ -86,7 +141,7 @@ final class SingleImageViewController: UIViewController {
         scrollView.minimumZoomScale = min(widthScale, heightScale)
         scrollView.maximumZoomScale = fillScale * 3
         scrollView.zoomScale = fillScale
-        scrollView.contentSize = imageView.frame.size
+        scrollView.contentSize = zoomView.frame.size
         centerImage()
         scrollView.contentOffset = CGPoint(
             x: (scrollView.contentSize.width - size.width) / 2,
@@ -96,18 +151,51 @@ final class SingleImageViewController: UIViewController {
 
     private func centerImage() {
         let size = scrollView.bounds.size
-        imageView.center = CGPoint(
+        zoomView.center = CGPoint(
             x: max(size.width, scrollView.contentSize.width) / 2,
             y: max(size.height, scrollView.contentSize.height) / 2
         )
     }
 
+    @objc private func rotateImage(_ gesture: UIRotationGestureRecognizer) {
+        guard shareButton.isEnabled, gesture.state == .changed else { return }
+        // UIScrollView масштабирует контейнер, поворот применяется только к снимку.
+        let oldSize = scrollView.contentSize
+        imageView.transform = imageView.transform.rotated(by: gesture.rotation)
+        gesture.rotation = 0
+        zoomView.bounds.size = imageView.frame.size
+        imageView.center = CGPoint(x: zoomView.bounds.midX, y: zoomView.bounds.midY)
+        let size = zoomView.frame.size
+        let offset = scrollView.contentOffset
+        scrollView.contentSize = size
+        centerImage()
+        scrollView.contentOffset = CGPoint(
+            x: max(0, min(size.width - viewportSize.width, offset.x + (size.width - oldSize.width) / 2)),
+            y: max(0, min(size.height - viewportSize.height, offset.y + (size.height - oldSize.height) / 2))
+        )
+    }
+
     @objc private func didTapBackButton() {
+        if isLoading {
+            isLoading = false
+            imageView.kf.cancelDownloadTask()
+            UIBlockingProgressHUD.dismiss(in: scrollView)
+        }
         dismiss(animated: true)
     }
 
     @objc private func didTapShareButton(_ sender: UIButton) {
-        let activity = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        guard let image = imageView.image else { return }
+        var items: [Any] = [image]
+        if let pageURL = photo.pageURL {
+            items.append(pageURL)
+        }
+        let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        activity.completionWithItemsHandler = { [weak self] type, completed, _, _ in
+            if completed, type == .saveToCameraRoll {
+                self?.onDownload?()
+            }
+        }
         activity.popoverPresentationController?.sourceView = sender
         activity.popoverPresentationController?.sourceRect = sender.bounds
         present(activity, animated: true)
@@ -116,7 +204,7 @@ final class SingleImageViewController: UIViewController {
 
 extension SingleImageViewController: UIScrollViewDelegate {
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
-        imageView
+        shareButton.isEnabled ? zoomView : nil
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {

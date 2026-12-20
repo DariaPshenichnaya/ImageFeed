@@ -23,7 +23,8 @@ final class SplashViewController: UIViewController {
         super.viewDidAppear(animated)
         // После закрытия полноэкранной авторизации сюда возвращаемся уже с токеном.
         guard presentedViewController == nil, !isLoadingProfile else { return }
-        guard let token = tokenStorage.token else {
+        // Токен предыдущего спринта не даёт доступа к приватным коллекциям.
+        guard let token = tokenStorage.token, tokenStorage.hasCurrentScope else {
             showAuthorization()
             return
         }

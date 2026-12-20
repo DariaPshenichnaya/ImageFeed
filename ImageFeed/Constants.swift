@@ -4,7 +4,7 @@ enum Constants {
     static let accessKey = keys["AccessKey"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     static let secretKey = keys["SecretKey"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     static let redirectURI = "urn:ietf:wg:oauth:2.0:oob"
-    static let accessScope = "public+read_user"
+    static let accessScope = "public+read_user+read_collections+write_collections"
     static let defaultBaseURLString: String = "https://api.unsplash.com"
     static let authorizationURLString = "https://unsplash.com/oauth/authorize"
     static let tokenURLString = "https://unsplash.com/oauth/token"

@@ -1,106 +1,74 @@
+import Kingfisher
 import UIKit
 
-private final class PhotoGradientView: UIView {
+final class PhotoGradientView: UIView {
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    override func awakeFromNib() {
+        super.awakeFromNib()
         guard let gradient = layer as? CAGradientLayer else { return }
         let color = UIColor(resource: .feedBackground)
         gradient.colors = [color.withAlphaComponent(0).cgColor, color.withAlphaComponent(0.2).cgColor]
         gradient.endPoint = CGPoint(x: 0.5, y: 0.54)
-        isUserInteractionEnabled = false
     }
-
-    required init?(coder: NSCoder) { return nil }
 }
 
 final class ImagesListCell: UITableViewCell {
     static let reuseIdentifier = "ImagesListCell"
 
-    var onLike: (() -> Void)?
+    @IBOutlet private weak var card: UIView!
+    @IBOutlet private weak var photoView: UIImageView!
+    @IBOutlet private weak var dateLabel: UILabel!
+    @IBOutlet private weak var likeButton: UIButton!
 
-    private let card = UIView()
-    private let photoView = UIImageView()
-    private let dateLabel = UILabel()
-    private let likeButton = UIButton(type: .custom)
+    var onLike: (() -> Void)?
     private var aspectRatioConstraint: NSLayoutConstraint?
 
-    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-
-        backgroundColor = .clear
-        selectionStyle = .none
-        card.backgroundColor = .secondarySystemBackground
+    override func awakeFromNib() {
+        super.awakeFromNib()
         card.layer.cornerRadius = 16
-        card.clipsToBounds = true
-        photoView.contentMode = .scaleAspectFit
-        dateLabel.font = .systemFont(ofSize: 13)
-        dateLabel.textColor = .white
+        photoView.kf.indicatorType = .activity
         likeButton.setImage(UIImage(resource: .noLike), for: .normal)
         likeButton.setImage(UIImage(resource: .like), for: .selected)
-        likeButton.addTarget(self, action: #selector(didTapLike), for: .touchUpInside)
-
-        let gradient = PhotoGradientView()
-        card.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(card)
-        for subview in [photoView, gradient, dateLabel, likeButton] {
-            subview.translatesAutoresizingMaskIntoConstraints = false
-            card.addSubview(subview)
-        }
-
-        NSLayoutConstraint.activate([
-            card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            card.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
-            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
-
-            photoView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            photoView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            photoView.topAnchor.constraint(equalTo: card.topAnchor),
-            photoView.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-
-            gradient.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            gradient.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            gradient.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            gradient.heightAnchor.constraint(equalToConstant: 30),
-
-            dateLabel.heightAnchor.constraint(equalToConstant: 18),
-            dateLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
-            dateLabel.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -8),
-            dateLabel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -8),
-
-            likeButton.topAnchor.constraint(equalTo: card.topAnchor),
-            likeButton.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            likeButton.widthAnchor.constraint(equalToConstant: 44),
-            likeButton.heightAnchor.constraint(equalToConstant: 44)
-        ])
     }
 
-    required init?(coder: NSCoder) { return nil }
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        photoView.kf.cancelDownloadTask()
+        photoView.image = nil
+        dateLabel.text = nil
+        onLike = nil
+    }
 
-    func configure(photo: UIImage?, date: String, isLiked: Bool) {
-        photoView.image = photo
+    func configure(photo: Photo, date: String?) {
         dateLabel.text = date
-        setLiked(isLiked)
+        setIsLiked(photo.isLiked)
 
-        let size = photo?.size ?? CGSize(width: 4, height: 3)
+        let size = photo.size
+        let ratio = size.width > 0 && size.height > 0 ? size.height / size.width : 0.75
         aspectRatioConstraint?.isActive = false
-        let constraint = photoView.heightAnchor.constraint(
-            equalTo: photoView.widthAnchor,
-            multiplier: size.height / size.width
-        )
+        let constraint = photoView.heightAnchor.constraint(equalTo: photoView.widthAnchor, multiplier: ratio)
         constraint.priority = UILayoutPriority(999)
         constraint.isActive = true
         aspectRatioConstraint = constraint
+
+        photoView.contentMode = .scaleAspectFill
+        photoView.accessibilityLabel = photo.description
+        photoView.kf.setImage(with: photo.thumbImageURL) { [weak self] result in
+            guard case .failure(let error) = result,
+                  !error.isTaskCancelled, !error.isNotCurrentTask else { return }
+            self?.photoView.contentMode = .center
+            self?.photoView.image = UIImage(resource: .photoPlaceholder)
+            print("[ImagesListCell.configure]: Kingfisher \(error.errorCode) - photo=\(photo.id)")
+        }
     }
 
-    func setLiked(_ isLiked: Bool) {
+    func setIsLiked(_ isLiked: Bool) {
         likeButton.isSelected = isLiked
         likeButton.accessibilityLabel = isLiked ? "Убрать лайк" : "Поставить лайк"
     }
 
-    @objc private func didTapLike() {
+    @IBAction private func didTapLike(_ sender: UIButton) {
         onLike?()
     }
 }

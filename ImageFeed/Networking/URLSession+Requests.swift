@@ -24,7 +24,7 @@ extension URLSession {
                 } catch {
                     // Данные профиля и тело ответа с токеном не должны попадать в лог.
                     let reason = Self.decodingReason(error)
-                    print("[objectTask]: \(reason) - \(T.self), \(data.count) bytes")
+                    print("[URLSession.objectTask]: \(reason) - \(request.httpMethod ?? "HTTP") \(T.self), \(data.count) bytes")
                     return .failure(.decoding)
                 }
             }
@@ -69,14 +69,15 @@ extension URLSession {
 
     private static func decodingReason(_ error: Error) -> String {
         switch error {
-        case DecodingError.keyNotFound(let key, _):
-            return "Missing key \(key.stringValue)"
+        case DecodingError.keyNotFound(let key, let context):
+            return "Missing key \((context.codingPath + [key]).map(\.stringValue).joined(separator: "."))"
         case DecodingError.typeMismatch(let type, let context):
             return "Expected \(type) at \(context.codingPath.map(\.stringValue).joined(separator: "."))"
         case DecodingError.valueNotFound(let type, let context):
             return "Missing \(type) at \(context.codingPath.map(\.stringValue).joined(separator: "."))"
-        case DecodingError.dataCorrupted:
-            return "Invalid JSON"
+        case DecodingError.dataCorrupted(let context):
+            let path = context.codingPath.map(\.stringValue).joined(separator: ".")
+            return path.isEmpty ? "Invalid JSON" : "Invalid data at \(path)"
         default:
             return String(describing: type(of: error))
         }
