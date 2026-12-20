@@ -73,6 +73,7 @@
             <connections>
                 <outlet property="card" destination="card" id="card-outlet"/>
                 <outlet property="photoView" destination="photo" id="photo-outlet"/>
+                <outlet property="gradient" destination="gradient" id="gradient-outlet"/>
                 <outlet property="dateLabel" destination="date" id="date-outlet"/>
                 <outlet property="likeButton" destination="like" id="button-outlet"/>
             </connections>

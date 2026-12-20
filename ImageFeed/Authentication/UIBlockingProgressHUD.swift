@@ -11,6 +11,15 @@ final class UIBlockingProgressHUD {
         ProgressHUD.mediaSize = 25
         ProgressHUD.marginSize = 13
         ProgressHUD.animate(interaction: !blockWindow)
+
+        // ProgressHUD 14 creates its panel asynchronously and has no public corner radius setting.
+        DispatchQueue.main.async {
+            let side = ProgressHUD.mediaSize + 2 * ProgressHUD.marginSize
+            guard let panel = ProgressHUD.window.subviews.last?.subviews.first as? UIVisualEffectView,
+                  panel.bounds.size == CGSize(width: side, height: side),
+                  panel.contentView.backgroundColor == .white else { return }
+            panel.layer.cornerRadius = 8
+        }
     }
 
     static func dismiss(in view: UIView) {

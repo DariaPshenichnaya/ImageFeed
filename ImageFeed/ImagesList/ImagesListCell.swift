@@ -18,6 +18,7 @@ final class ImagesListCell: UITableViewCell {
 
     @IBOutlet private weak var card: UIView!
     @IBOutlet private weak var photoView: UIImageView!
+    @IBOutlet private weak var gradient: PhotoGradientView!
     @IBOutlet private weak var dateLabel: UILabel!
     @IBOutlet private weak var likeButton: UIButton!
 
@@ -41,6 +42,7 @@ final class ImagesListCell: UITableViewCell {
     }
 
     func configure(photo: Photo, date: String?) {
+        setPhotoDetailsHidden(true)
         dateLabel.text = date
         setIsLiked(photo.isLiked)
 
@@ -55,12 +57,23 @@ final class ImagesListCell: UITableViewCell {
         photoView.contentMode = .scaleAspectFill
         photoView.accessibilityLabel = photo.description
         photoView.kf.setImage(with: photo.thumbImageURL) { [weak self] result in
-            guard case .failure(let error) = result,
-                  !error.isTaskCancelled, !error.isNotCurrentTask else { return }
-            self?.photoView.contentMode = .center
-            self?.photoView.image = UIImage(resource: .photoPlaceholder)
-            print("[ImagesListCell.configure]: Kingfisher \(error.errorCode) - photo=\(photo.id)")
+            guard let self else { return }
+            switch result {
+            case .success:
+                setPhotoDetailsHidden(false)
+            case .failure(let error):
+                guard !error.isTaskCancelled, !error.isNotCurrentTask else { return }
+                photoView.contentMode = .center
+                photoView.image = UIImage(resource: .photoPlaceholder)
+                print("[ImagesListCell.configure]: Kingfisher \(error.errorCode) - photo=\(photo.id)")
+            }
         }
+    }
+
+    private func setPhotoDetailsHidden(_ hidden: Bool) {
+        gradient.isHidden = hidden
+        dateLabel.isHidden = hidden
+        likeButton.isHidden = hidden
     }
 
     func setIsLiked(_ isLiked: Bool) {
