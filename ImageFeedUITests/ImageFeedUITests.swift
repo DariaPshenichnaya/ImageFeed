@@ -12,12 +12,16 @@ final class ImageFeedUITests: XCTestCase {
     }
 
     private func launch(signedIn: Bool) throws {
+#if DEBUG && targetEnvironment(simulator)
         continueAfterFailure = false
         let stub = try UnsplashStub()
         addTeardownBlock { stub.stop() }
         app.launchEnvironment["IMAGEFEED_TEST_PORT"] = String(try stub.start())
         if signedIn { app.launchArguments.append("-signedIn") }
         app.launch()
+#else
+        throw XCTSkip("Для изолированной тестовой сессии нужен Debug на симуляторе iPhone.")
+#endif
     }
 
     private func waitForFeed() -> XCUIElement {
@@ -34,6 +38,10 @@ final class ImageFeedUITests: XCTestCase {
         login.tap()
 
         let web = app.webViews["auth.webView"]
+        // На холодном старте симулятор иногда пропускает первое касание.
+        if !web.waitForExistence(timeout: 5), login.isHittable, !app.alerts.firstMatch.exists {
+            login.tap()
+        }
         let email = web.textFields.firstMatch
         XCTAssertTrue(email.wait(for: \.isHittable, toEqual: true, timeout: 40))
         email.tap()
