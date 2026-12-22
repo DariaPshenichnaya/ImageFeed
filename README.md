@@ -14,11 +14,13 @@
 
 На время получения токена ProgressHUD показывает индикатор, а кнопка входа блокируется. Токен хранится в Keychain через SwiftKeychainWrapper. При обновлении со спринта 10 приложение переносит сохранённый токен из `UserDefaults` и удаляет прежнюю копию после успешной записи. Все три библиотеки подключены через Swift Package Manager.
 
-Вёрстка сверена с базовой версией макета Image Feed в Figma. Фотографии в ленте загружаются из ресурсов проекта, данные профиля — из Unsplash.
+В спринте 12 лента загружает фотографии из Unsplash Editorial по 10 за раз. На карточке видна дата публикации. Нажмите на фото, чтобы открыть полноразмерную версию, приблизить её, повернуть или поделиться. Если загрузка прервалась, запрос можно повторить. Для выхода нажмите кнопку справа от аватара и подтвердите действие.
+
+Unsplash [перенёс прежние лайки в архив](https://unsplash.com/blog/introducing-bookmarks-download-all/). В ImageFeed сердечко добавляет фотографию в [приватную коллекцию](https://unsplash.com/documentation#add-a-photo-to-a-collection) или убирает её оттуда. Приложение создаёт коллекцию при первом лайке и узнаёт её по названию ImageFeed и описанию «Избранные фотографии из приложения ImageFeed». Если изменить эти поля вручную, приложение перестанет узнавать коллекцию. После выхода из аккаунта коллекция остаётся в Unsplash.
 
 ## Настройка входа для локальной проверки
 
-1. В [панели разработчика Unsplash](https://unsplash.com/oauth/applications) откройте своё приложение или зарегистрируйте новое. Проверьте, что Redirect URI совпадает со значением `urn:ietf:wg:oauth:2.0:oob` в `Constants.swift`. Для входа запрашиваются права `public+read_user`.
+1. В [панели разработчика Unsplash](https://unsplash.com/oauth/applications) откройте своё приложение или зарегистрируйте новое. Проверьте, что Redirect URI совпадает со значением `urn:ietf:wg:oauth:2.0:oob` в `Constants.swift`. Приложение запрашивает `public`, `read_user`, `read_collections` и `write_collections`. После обновления со спринта 11 войдите заново, чтобы разрешить доступ к коллекциям.
 2. Если файла `ImageFeed/UnsplashKeys.plist` ещё нет, скопируйте в него шаблон `UnsplashKeys.example.plist` из корня репозитория.
 3. В локальном файле заполните поля `AccessKey` и `SecretKey` значениями из настроек приложения Unsplash. Пересоберите проект в Xcode.
 
@@ -26,7 +28,7 @@ Git игнорирует `UnsplashKeys.plist`. В учебной сборке ф
 
 [Схема авторизации Unsplash](https://unsplash.com/documentation/user-authentication-workflow#authorization-workflow) · [Правила использования API](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines)
 
-## Фотографии
+## Локальные фотографии из спринта 8
 
 Фотографии загружены из бесплатного каталога по [лицензии Unsplash](https://unsplash.com/license).
 

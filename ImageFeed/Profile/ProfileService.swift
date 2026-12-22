@@ -28,8 +28,12 @@ final class ProfileService {
 
     private init() {}
 
+    func clear() {
+        profile = nil
+    }
+
     func fetchProfile(_ token: String, completion: @escaping (Result<Profile, NetworkError>) -> Void) {
-        guard let request = URLRequest.unsplashGET(path: "me", token: token) else {
+        guard let request = URLRequest.unsplash(path: "me", token: token) else {
             print("[ProfileService]: invalidRequest - GET /me")
             completion(.failure(.invalidRequest))
             return

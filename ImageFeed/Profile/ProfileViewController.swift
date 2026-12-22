@@ -64,6 +64,40 @@ final class ProfileViewController: UIViewController {
 
         logoutButton.setImage(UIImage(resource: .logout), for: .normal)
         logoutButton.accessibilityLabel = "Выйти из аккаунта"
+        logoutButton.addTarget(self, action: #selector(didTapLogout), for: .touchUpInside)
+    }
+
+    @objc private func didTapLogout() {
+        let alert = UIAlertController(
+            title: "Пока, пока!",
+            message: "Уверены, что хотите выйти?",
+            preferredStyle: .alert
+        )
+        alert.overrideUserInterfaceStyle = .light
+        alert.addAction(UIAlertAction(title: "Нет", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Да", style: .default) { [weak self] _ in
+            self?.logout()
+        })
+        present(alert, animated: true)
+    }
+
+    private func logout() {
+        guard let window = view.window else { return }
+        guard OAuth2TokenStorage().clear() else {
+            let alert = UIAlertController(
+                title: "Не удалось выйти",
+                message: "Попробуйте ещё раз.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "ОК", style: .default))
+            present(alert, animated: true)
+            return
+        }
+        HTTPCookieStorage.shared.removeCookies(since: .distantPast)
+        avatar.kf.cancelDownloadTask()
+        ProfileImageService.shared.clear()
+        ProfileService.shared.clear()
+        window.rootViewController = SplashViewController()
     }
 
     private func setupLayout() {
