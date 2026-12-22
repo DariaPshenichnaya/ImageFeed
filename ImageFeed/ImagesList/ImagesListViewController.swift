@@ -2,8 +2,23 @@ import UIKit
 
 final class ImagesListViewController: UIViewController {
     private let tableView = UITableView()
-    private let service = ImagesListService()
+    private let service: ImagesListServiceProtocol
     private var displayedPhotoCount = 0
+    private let spinner: UIActivityIndicatorView = {
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.color = .white
+        spinner.frame.size.height = 56
+        return spinner
+    }()
+
+    init(service: ImagesListServiceProtocol) {
+        self.service = service
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
 
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -31,6 +46,7 @@ final class ImagesListViewController: UIViewController {
     }
 
     private func setupTableView() {
+        tableView.accessibilityIdentifier = "feed.table"
         tableView.backgroundColor = view.backgroundColor
         tableView.separatorStyle = .none
         tableView.delegate = self
@@ -57,9 +73,6 @@ final class ImagesListViewController: UIViewController {
 
     @objc private func fetchNextPage() {
         guard service.hasNextPage else { return }
-        let spinner = UIActivityIndicatorView(style: .medium)
-        spinner.color = .white
-        spinner.frame.size.height = 56
         spinner.startAnimating()
         tableView.tableFooterView = spinner
         service.fetchPhotosNextPage()

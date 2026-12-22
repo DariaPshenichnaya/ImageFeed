@@ -4,11 +4,11 @@ final class TabBarController: UITabBarController {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        let feed = ImagesListViewController()
+        let feed = ImagesListViewController(service: ImagesListService())
         feed.tabBarItem = UITabBarItem(title: nil, image: UIImage(resource: .feedTab), tag: 0)
         feed.tabBarItem.accessibilityLabel = "Лента"
 
-        let profile = ProfileViewController()
+        let profile = ProfileViewController(profile: ProfileService.shared.profile)
         profile.tabBarItem = UITabBarItem(title: nil, image: UIImage(resource: .profileTab), tag: 1)
         profile.tabBarItem.accessibilityLabel = "Профиль"
 
