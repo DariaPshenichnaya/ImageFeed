@@ -4,41 +4,65 @@ import XCTest
 
 @MainActor
 final class ProfileViewControllerTests: XCTestCase {
-    func testDisplaysNameLoginAndBio() throws {
-        let profile = Profile(username: "alice", firstName: " Alice ", lastName: "River", bio: "iOS")
-        let controller = ProfileViewController(profile: profile)
-        controller.loadViewIfNeeded()
+    // MARK: - Profile Tests
 
-        XCTAssertEqual(try label("profile.name", in: controller).text, "Alice River")
-        XCTAssertEqual(try label("profile.login", in: controller).text, "@alice")
-        let bio = try label("profile.bio", in: controller)
-        XCTAssertEqual(bio.text, "iOS")
-        XCTAssertFalse(bio.isHidden)
+    func testDisplaysNameLoginAndBio() throws {
+        // Given
+        let profile = Profile(username: "alice", firstName: " Alice ", lastName: "River", bio: "iOS")
+        let sut = ProfileViewController(profile: profile)
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        XCTAssertEqual(try findLabel(withIdentifier: AccessibilityID.name, in: sut).text, "Alice River")
+        XCTAssertEqual(try findLabel(withIdentifier: AccessibilityID.login, in: sut).text, "@alice")
+        let bioLabel = try findLabel(withIdentifier: AccessibilityID.bio, in: sut)
+        XCTAssertEqual(bioLabel.text, "iOS")
+        XCTAssertFalse(bioLabel.isHidden)
     }
 
     func testFallsBackToUsernameAndHidesEmptyBio() throws {
         for bio in [nil, ""] {
+            // Given
             let profile = Profile(username: "alice", firstName: nil, lastName: " ", bio: bio)
-            let controller = ProfileViewController(profile: profile)
-            controller.loadViewIfNeeded()
+            let sut = ProfileViewController(profile: profile)
 
-            XCTAssertEqual(try label("profile.name", in: controller).text, "alice")
-            XCTAssertTrue(try label("profile.bio", in: controller).isHidden)
+            // When
+            sut.loadViewIfNeeded()
+
+            // Then
+            XCTAssertEqual(try findLabel(withIdentifier: AccessibilityID.name, in: sut).text, "alice")
+            XCTAssertTrue(try findLabel(withIdentifier: AccessibilityID.bio, in: sut).isHidden)
         }
     }
 
     func testNoProfileShowsPlaceholderWithoutPersonalData() throws {
-        let controller = ProfileViewController(profile: nil)
-        controller.loadViewIfNeeded()
+        // Given
+        let sut = ProfileViewController(profile: nil)
 
-        let avatar = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? UIImageView }.first)
-        XCTAssertNotNil(avatar.image)
-        XCTAssertNil(try label("profile.name", in: controller).text)
-        XCTAssertNil(try label("profile.login", in: controller).text)
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        let avatarImageView = try XCTUnwrap(sut.view.subviews.compactMap { $0 as? UIImageView }.first)
+        XCTAssertNotNil(avatarImageView.image)
+        XCTAssertNil(try findLabel(withIdentifier: AccessibilityID.name, in: sut).text)
+        XCTAssertNil(try findLabel(withIdentifier: AccessibilityID.login, in: sut).text)
     }
 
-    private func label(_ id: String, in controller: ProfileViewController) throws -> UILabel {
-        let labels = controller.view.subviews.flatMap(\.subviews).compactMap { $0 as? UILabel }
-        return try XCTUnwrap(labels.first { $0.accessibilityIdentifier == id })
+    // MARK: - Accessibility Identifiers
+
+    private enum AccessibilityID {
+        static let name = "profile.name"
+        static let login = "profile.login"
+        static let bio = "profile.bio"
+    }
+
+    // MARK: - Helpers
+
+    private func findLabel(withIdentifier identifier: String, in sut: ProfileViewController) throws -> UILabel {
+        let labels = sut.view.subviews.flatMap(\.subviews).compactMap { $0 as? UILabel }
+        return try XCTUnwrap(labels.first { $0.accessibilityIdentifier == identifier })
     }
 }

@@ -4,84 +4,103 @@ import XCTest
 
 @MainActor
 final class ImagesListViewControllerTests: XCTestCase {
+    // MARK: - Initial Loading Tests
+
     func testRequestsFirstPageAndRetriesAfterFailure() throws {
-        let service = ImageServiceSpy()
-        let controller = ImagesListViewController(service: service)
-        let table = try tableView(in: controller)
-        XCTAssertEqual(service.requests, 1)
-        XCTAssertTrue(table.tableFooterView is UIActivityIndicatorView)
+        // Given
+        let sut = try makeSUT()
+        XCTAssertEqual(sut.service.fetchNextPageCallCount, 1)
+        XCTAssertTrue(sut.tableView.tableFooterView is UIActivityIndicatorView)
+        sut.service.onPageFailure?()
+        let retryButton = try XCTUnwrap(sut.tableView.tableFooterView as? UIButton)
 
-        service.onPageFailure?()
-        let retry = try XCTUnwrap(table.tableFooterView as? UIButton)
-        retry.sendActions(for: .touchUpInside)
+        // When
+        retryButton.sendActions(for: .touchUpInside)
 
-        XCTAssertEqual(service.requests, 2)
-        XCTAssertTrue(table.tableFooterView is UIActivityIndicatorView)
+        // Then
+        XCTAssertEqual(sut.service.fetchNextPageCallCount, 2)
+        XCTAssertTrue(sut.tableView.tableFooterView is UIActivityIndicatorView)
     }
 
-    func testOnlyLastRowTriggersNextPageAndStopsAtEnd() throws {
-        let service = ImageServiceSpy()
-        let controller = ImagesListViewController(service: service)
-        let table = try tableView(in: controller)
-        let cell = UITableViewCell()
-        // Вызываем willDisplay вручную, независимо от высоты экрана симулятора.
-        table.delegate = nil
+    // MARK: - Pagination Tests
 
-        try service.append(["1", "2"])
-        XCTAssertEqual(table.numberOfRows(inSection: 0), 2)
-        controller.tableView(table, willDisplay: cell, forRowAt: IndexPath(row: 0, section: 0))
-        XCTAssertEqual(service.requests, 1)
-        controller.tableView(table, willDisplay: cell, forRowAt: IndexPath(row: 1, section: 0))
-        XCTAssertEqual(service.requests, 2)
+    func testDisplayingNonLastRowDoesNotRequestNextPage() throws {
+        // Given
+        let sut = try makeSUT()
+        sut.service.simulatePageLoaded(with: ["1", "2"])
 
-        service.hasNextPage = false
-        try service.append(["3"])
-        XCTAssertEqual(table.numberOfRows(inSection: 0), 3)
-        controller.tableView(table, willDisplay: cell, forRowAt: IndexPath(row: 2, section: 0))
-        XCTAssertEqual(service.requests, 2)
-        XCTAssertNil(table.tableFooterView)
+        // When
+        displayRow(0, in: sut)
+
+        // Then
+        XCTAssertEqual(sut.tableView.numberOfRows(inSection: 0), 2)
+        XCTAssertEqual(sut.service.fetchNextPageCallCount, 1)
     }
+
+    func testDisplayingLastRowRequestsNextPage() throws {
+        // Given
+        let sut = try makeSUT()
+        sut.service.simulatePageLoaded(with: ["1", "2"])
+
+        // When
+        displayRow(1, in: sut)
+
+        // Then
+        XCTAssertEqual(sut.service.fetchNextPageCallCount, 2)
+    }
+
+    func testDisplayingLastRowWithoutNextPageDoesNotRequestData() throws {
+        // Given
+        let sut = try makeSUT()
+        sut.service.simulatePageLoaded(with: ["1", "2"])
+        displayRow(1, in: sut)
+        sut.service.hasNextPage = false
+        sut.service.simulatePageLoaded(with: ["3"])
+
+        // When
+        displayRow(2, in: sut)
+
+        // Then
+        XCTAssertEqual(sut.tableView.numberOfRows(inSection: 0), 3)
+        XCTAssertEqual(sut.service.fetchNextPageCallCount, 2)
+        XCTAssertNil(sut.tableView.tableFooterView)
+    }
+
+    // MARK: - Empty State Tests
 
     func testEmptyLastPageShowsPlaceholder() throws {
+        // Given
+        let sut = try makeSUT()
+        sut.service.hasNextPage = false
+
+        // When
+        sut.service.simulatePageLoaded(with: [])
+
+        // Then
+        XCTAssertEqual(sut.tableView.numberOfRows(inSection: 0), 0)
+        XCTAssertNotNil((sut.tableView.backgroundView as? UIImageView)?.image)
+        XCTAssertNil(sut.tableView.tableFooterView)
+    }
+
+    // MARK: - Helpers
+
+    private typealias SUT = (
+        controller: ImagesListViewController,
+        service: ImageServiceSpy,
+        tableView: UITableView
+    )
+
+    private func makeSUT() throws -> SUT {
         let service = ImageServiceSpy()
         let controller = ImagesListViewController(service: service)
-        let table = try tableView(in: controller)
-
-        service.hasNextPage = false
-        try service.append([])
-
-        XCTAssertEqual(table.numberOfRows(inSection: 0), 0)
-        XCTAssertNotNil((table.backgroundView as? UIImageView)?.image)
-        XCTAssertNil(table.tableFooterView)
-    }
-
-    private func tableView(in controller: ImagesListViewController) throws -> UITableView {
         controller.loadViewIfNeeded()
-        return try XCTUnwrap(controller.view.subviews.compactMap { $0 as? UITableView }.first)
+        let tableView = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? UITableView }.first)
+        // Вызываем willDisplay вручную, независимо от высоты экрана симулятора.
+        tableView.delegate = nil
+        return (controller, service, tableView)
     }
-}
 
-@MainActor
-private final class ImageServiceSpy: NSObject, ImagesListServiceProtocol {
-    var photos: [Photo] = []
-    var hasNextPage = true
-    var onPageFailure: (() -> Void)?
-    var requests = 0
-
-    func fetchPhotosNextPage() { requests += 1 }
-    func changeLike(photoID: String, isLiked: Bool) async throws {}
-    func trackDownload(of photo: Photo) {}
-
-    func append(_ ids: [String]) throws {
-        let url = Bundle.main.bundleURL.appendingPathComponent("missing.jpg")
-        let urls = UrlsResult(thumb: url, regular: nil, full: url)
-        for id in ids {
-            let result = PhotoResult(
-                id: id, width: 300, height: 200, createdAt: nil, description: nil,
-                urls: urls, links: nil, currentUserCollections: nil
-            )
-            photos.append(Photo(result: result, dateFormatter: ISO8601DateFormatter()))
-        }
-        NotificationCenter.default.post(name: ImagesListService.didChangeNotification, object: self)
+    private func displayRow(_ row: Int, in sut: SUT) {
+        sut.controller.tableView(sut.tableView, willDisplay: UITableViewCell(), forRowAt: IndexPath(row: row, section: 0))
     }
 }
