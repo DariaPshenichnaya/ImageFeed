@@ -78,6 +78,7 @@ final class SingleImageViewController: UIViewController {
     }
 
     private func setupScrollView() {
+        scrollView.accessibilityIdentifier = "photo.scroll"
         scrollView.delegate = self
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.showsHorizontalScrollIndicator = false
@@ -85,17 +86,20 @@ final class SingleImageViewController: UIViewController {
         scrollView.addSubview(zoomView)
         zoomView.addSubview(imageView)
         let rotation = UIRotationGestureRecognizer(target: self, action: #selector(rotateImage(_:)))
+        rotation.delegate = self
         scrollView.addGestureRecognizer(rotation)
     }
 
     private func setupButtons() {
         backButton.setImage(UIImage(resource: .back), for: .normal)
         backButton.accessibilityLabel = "Назад"
+        backButton.accessibilityIdentifier = "photo.back"
         backButton.addTarget(self, action: #selector(didTapBackButton), for: .touchUpInside)
 
         shareButton.setImage(UIImage(resource: .share), for: .normal)
         shareButton.isEnabled = false
         shareButton.accessibilityLabel = "Поделиться"
+        shareButton.accessibilityIdentifier = "photo.share"
         shareButton.addTarget(self, action: #selector(didTapShareButton(_:)), for: .touchUpInside)
     }
 
@@ -202,12 +206,22 @@ final class SingleImageViewController: UIViewController {
     }
 }
 
+extension SingleImageViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        otherGestureRecognizer === scrollView.pinchGestureRecognizer
+    }
+}
+
 extension SingleImageViewController: UIScrollViewDelegate {
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         shareButton.isEnabled ? zoomView : nil
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        scrollView.accessibilityValue = "\(Int((scrollView.zoomScale * 100).rounded()))%"
         centerImage()
     }
 }

@@ -64,7 +64,7 @@ final class OAuth2Service {
             print("[OAuth2Service]: Missing credentials or authorization code")
             return nil
         }
-        guard let url = URL(string: Constants.tokenURLString) else {
+        guard let url = URL(string: AuthConfiguration.standard.tokenURL) else {
             print("[OAuth2Service]: Invalid token URL")
             return nil
         }

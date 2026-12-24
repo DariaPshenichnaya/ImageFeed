@@ -2,12 +2,22 @@ import Kingfisher
 import UIKit
 
 final class ProfileViewController: UIViewController {
+    private let profile: Profile?
     private let avatar = UIImageView()
     private let nameLabel = UILabel()
     private let loginLabel = UILabel()
     private let bioLabel = UILabel()
     private let logoutButton = UIButton(type: .custom)
     private let placeholder = UIImage(resource: .avatarPlaceholder)
+
+    init(profile: Profile?) {
+        self.profile = profile
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -24,11 +34,11 @@ final class ProfileViewController: UIViewController {
     }
 
     private func updateProfile() {
-        guard let profile = ProfileService.shared.profile else { return }
+        guard let profile else { return }
         nameLabel.text = profile.name
         loginLabel.text = "@\(profile.username)"
         bioLabel.text = profile.bio
-        bioLabel.isHidden = profile.bio?.isEmpty != false
+        bioLabel.isHidden = profile.bio?.isEmpty ?? true
     }
 
     @objc private func avatarDidChange(_ notification: Notification) {
@@ -52,18 +62,22 @@ final class ProfileViewController: UIViewController {
         avatar.clipsToBounds = true
 
         nameLabel.font = .boldSystemFont(ofSize: 23)
+        nameLabel.accessibilityIdentifier = "profile.name"
         nameLabel.textColor = .white
         nameLabel.numberOfLines = 0
 
         loginLabel.font = .systemFont(ofSize: 13)
+        loginLabel.accessibilityIdentifier = "profile.login"
         loginLabel.textColor = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
 
         bioLabel.font = .systemFont(ofSize: 13)
+        bioLabel.accessibilityIdentifier = "profile.bio"
         bioLabel.textColor = .white
         bioLabel.numberOfLines = 0
 
         logoutButton.setImage(UIImage(resource: .logout), for: .normal)
         logoutButton.accessibilityLabel = "Выйти из аккаунта"
+        logoutButton.accessibilityIdentifier = "profile.logout"
         logoutButton.addTarget(self, action: #selector(didTapLogout), for: .touchUpInside)
     }
 

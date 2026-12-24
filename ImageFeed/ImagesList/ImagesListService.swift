@@ -1,7 +1,17 @@
 import Foundation
 
 @MainActor
-final class ImagesListService: NSObject {
+protocol ImagesListServiceProtocol: AnyObject {
+    var photos: [Photo] { get }
+    var hasNextPage: Bool { get }
+    var onPageFailure: (() -> Void)? { get set }
+    func fetchPhotosNextPage()
+    func changeLike(photoID: String, isLiked: Bool) async throws
+    func trackDownload(of photo: Photo)
+}
+
+@MainActor
+final class ImagesListService: NSObject, ImagesListServiceProtocol {
     static let didChangeNotification = Notification.Name(rawValue: "ImagesListServiceDidChange")
 
     private(set) var photos: [Photo] = []

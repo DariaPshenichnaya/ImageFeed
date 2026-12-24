@@ -3,8 +3,20 @@ import SwiftKeychainWrapper
 
 final class OAuth2TokenStorage {
     private let keychain = KeychainWrapper.standard
-    private let tokenKey = "OAuth2BearerToken"
-    private let scopeKey = "OAuth2AccessScope"
+    private let tokenKey: String
+    private let scopeKey: String
+
+    init() {
+#if DEBUG && targetEnvironment(simulator)
+        if AuthConfiguration.testPort != nil {
+            tokenKey = "UITests.OAuth2BearerToken"
+            scopeKey = "UITests.OAuth2AccessScope"
+            return
+        }
+#endif
+        tokenKey = "OAuth2BearerToken"
+        scopeKey = "OAuth2AccessScope"
+    }
 
     var hasCurrentScope: Bool {
         UserDefaults.standard.string(forKey: scopeKey) == Constants.accessScope

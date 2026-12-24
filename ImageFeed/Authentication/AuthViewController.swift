@@ -15,6 +15,7 @@ final class AuthViewController: UIViewController {
 
     private let loginButton: UIButton = {
         let button = UIButton(type: .system)
+        button.accessibilityIdentifier = "auth.login"
         button.setTitle("Войти", for: .normal)
         button.setTitleColor(UIColor(resource: .feedBackground), for: .normal)
         button.setTitleColor(UIColor(resource: .feedBackground), for: .disabled)

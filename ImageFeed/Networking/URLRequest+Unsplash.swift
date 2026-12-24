@@ -7,7 +7,7 @@ extension URLRequest {
         method: String = "GET",
         queryItems: [URLQueryItem] = []
     ) -> URLRequest? {
-        guard let baseURL = URL(string: Constants.defaultBaseURLString), !token.isEmpty else { return nil }
+        guard let baseURL = URL(string: AuthConfiguration.standard.apiBaseURL), !token.isEmpty else { return nil }
         var url = baseURL.appendingPathComponent(path)
         if !queryItems.isEmpty {
             url.append(queryItems: queryItems)

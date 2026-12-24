@@ -9,10 +9,36 @@
 		110000000000000000000011 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000012 /* Kingfisher */; };
 		110000000000000000000021 /* ProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000022 /* ProgressHUD */; };
 		110000000000000000000031 /* SwiftKeychainWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 110000000000000000000032 /* SwiftKeychainWrapper */; };
+		1302000000000000000000F1 /* photo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1302000000000000000000F0 /* photo.jpg */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		130100000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 18000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 180000000000000000000006;
+			remoteInfo = ImageFeed;
+		};
+		130200000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 18000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 180000000000000000000006;
+			remoteInfo = ImageFeed;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		130100000000000000000004 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 180000000000000000000006 /* ImageFeed */; targetProxy = 130100000000000000000002 /* PBXContainerItemProxy */; };
+		130200000000000000000004 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 180000000000000000000006 /* ImageFeed */; targetProxy = 130200000000000000000002 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXFileReference section */
 		180000000000000000000001 /* ImageFeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ImageFeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1302000000000000000000F0 /* photo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "ImageFeed/Assets.xcassets/photo-1.imageset/photo.jpg"; sourceTree = SOURCE_ROOT; };
+		130100000000000000000001 /* ImageFeedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		130200000000000000000001 /* ImageFeedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ImageFeedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -30,17 +56,19 @@
 			path = ImageFeed;
 			sourceTree = "<group>";
 		};
+		130100000000000000000003 /* ImageFeedTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ImageFeedTests; sourceTree = "<group>"; };
+		130200000000000000000003 /* ImageFeedUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ImageFeedUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXGroup section */
 		180000000000000000000004 = {
 			isa = PBXGroup;
-			children = (180000000000000000000003 /* ImageFeed */, 180000000000000000000005 /* Products */,);
+			children = (180000000000000000000003 /* ImageFeed */, 130100000000000000000003 /* ImageFeedTests */, 130200000000000000000003 /* ImageFeedUITests */, 1302000000000000000000F0 /* photo.jpg */, 180000000000000000000005 /* Products */,);
 			sourceTree = "<group>";
 		};
 		180000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
-			children = (180000000000000000000001 /* ImageFeed.app */,);
+			children = (180000000000000000000001 /* ImageFeed.app */, 130100000000000000000001 /* ImageFeedTests.xctest */, 130200000000000000000001 /* ImageFeedUITests.xctest */,);
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -68,10 +96,44 @@
 			productReference = 180000000000000000000001 /* ImageFeed.app */;
 			productType = "com.apple.product-type.application";
 		};
+		130100000000000000000006 /* ImageFeedTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 13010000000000000000000D /* ImageFeedTests */;
+			buildPhases = (
+				130100000000000000000007 /* Sources */,
+				130100000000000000000008 /* Frameworks */,
+				130100000000000000000009 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (130100000000000000000004 /* PBXTargetDependency */,);
+			fileSystemSynchronizedGroups = (130100000000000000000003 /* ImageFeedTests */,);
+			name = ImageFeedTests;
+			productName = ImageFeedTests;
+			productReference = 130100000000000000000001 /* ImageFeedTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		130200000000000000000006 /* ImageFeedUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 13020000000000000000000D /* ImageFeedUITests */;
+			buildPhases = (
+				130200000000000000000007 /* Sources */,
+				130200000000000000000008 /* Frameworks */,
+				130200000000000000000009 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (130200000000000000000004 /* PBXTargetDependency */,);
+			fileSystemSynchronizedGroups = (130200000000000000000003 /* ImageFeedUITests */,);
+			name = ImageFeedUITests;
+			productName = ImageFeedUITests;
+			productReference = 130200000000000000000001 /* ImageFeedUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXSourcesBuildPhase section */
 		180000000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		130100000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		130200000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,10 +147,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		130100000000000000000008 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		130200000000000000000008 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
 		180000000000000000000009 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		130100000000000000000009 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		130200000000000000000009 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (1302000000000000000000F1 /* photo.jpg in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXProject section */
@@ -98,6 +164,10 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					130100000000000000000006 = {TestTargetID = 180000000000000000000006; };
+					130200000000000000000006 = {TestTargetID = 180000000000000000000006; };
+				};
 			};
 			buildConfigurationList = 18000000000000000000000B /* Build configuration list for PBXProject "ImageFeed" */;
 			developmentRegion = ru;
@@ -113,7 +183,7 @@
 			productRefGroup = 180000000000000000000005 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (180000000000000000000006 /* ImageFeed */,);
+			targets = (180000000000000000000006 /* ImageFeed */, 130100000000000000000006 /* ImageFeedTests */, 130200000000000000000006 /* ImageFeedUITests */,);
 		};
 /* End PBXProject section */
 
@@ -125,6 +195,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -186,6 +257,60 @@
 			};
 			name = Release;
 		};
+		130100000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dariapshenichnaya.ImageFeedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ImageFeed.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ImageFeed";
+			};
+			name = Debug;
+		};
+		130100000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dariapshenichnaya.ImageFeedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ImageFeed.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ImageFeed";
+			};
+			name = Release;
+		};
+		130200000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dariapshenichnaya.ImageFeedUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ImageFeed;
+			};
+			name = Debug;
+		};
+		130200000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.dariapshenichnaya.ImageFeedUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ImageFeed;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -198,6 +323,18 @@
 		18000000000000000000000D /* Build configuration list for PBXNativeTarget "ImageFeed" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (180000000000000000000010 /* Debug */, 180000000000000000000011 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		13010000000000000000000D /* ImageFeedTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (130100000000000000000010 /* Debug */, 130100000000000000000011 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		13020000000000000000000D /* ImageFeedUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (130200000000000000000010 /* Debug */, 130200000000000000000011 /* Release */,);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};

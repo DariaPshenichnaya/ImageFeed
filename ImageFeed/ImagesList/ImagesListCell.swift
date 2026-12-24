@@ -29,6 +29,7 @@ final class ImagesListCell: UITableViewCell {
         super.awakeFromNib()
         card.layer.cornerRadius = 16
         photoView.kf.indicatorType = .activity
+        likeButton.accessibilityIdentifier = "feed.like"
         likeButton.setImage(UIImage(resource: .noLike), for: .normal)
         likeButton.setImage(UIImage(resource: .like), for: .selected)
     }
@@ -42,6 +43,7 @@ final class ImagesListCell: UITableViewCell {
     }
 
     func configure(photo: Photo, date: String?) {
+        accessibilityIdentifier = "feed.photo.\(photo.id)"
         setPhotoDetailsHidden(true)
         dateLabel.text = date
         setIsLiked(photo.isLiked)
